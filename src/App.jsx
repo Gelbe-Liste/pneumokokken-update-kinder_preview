@@ -14,6 +14,9 @@ import ImprintContent from "./components/ImprintContent";
 import CtaContent from "./components/CtaContent";
 import ImageLightbox from "./components/ImageLightbox";
 import { generateProjectPdf } from "./pdf/generatePdf";
+import { getStandaloneMode } from "./tracking/displayMode";
+import AnalyticsConsent from "./consent/AnalyticsConsent";
+import PosthogDiagnostics from "./tracking/PosthogDiagnostics";
 import {
   initPianoTracking,
   sanitizePageUrl,
@@ -113,11 +116,12 @@ export default function App() {
   }, [pdfGenerating, activeIndex, pageName]);
 
   useEffect(() => {
-    initPianoTracking({ project_id: project.meta.projectId });
+    initPianoTracking({ project_id: project.meta.projectId, standalone_mode: getStandaloneMode() });
     document.title = project.meta.title;
     trackOnce("page-display", "page.display", {
       page: pageName,
       page_url: sanitizePageUrl(),
+      standalone_mode: getStandaloneMode(),
       de_page_category: [
         ...(project.meta.analytics.specialtyCategories || []),
         ...(project.meta.analytics.contentTypeCategories || [])
@@ -172,6 +176,8 @@ export default function App() {
         ))}
       </main>
       <ImageLightbox open={Boolean(openGraphic)} image={openGraphic?.inlineImage || openGraphic?.background} imageId={openGraphic?.imageId || openGraphic?.id} title={openGraphic?.kicker || openGraphic?.nav || "Grafik"} chapterId={openGraphic?.id} pageName={pageName} onClose={handleCloseGraphic} />
+      <AnalyticsConsent />
+      <PosthogDiagnostics />
     </>
   );
 }
