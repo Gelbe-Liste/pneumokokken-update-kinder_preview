@@ -11,6 +11,6 @@ test("Project identifier is stable and shared tracking modules are wired",()=> {
   const src=fs.readFileSync(new URL("../src/App.jsx",import.meta.url),"utf8");
   assert.match(src, /project\.meta\.projectId/);
   assert.match(src, /standalone_mode: getStandaloneMode\(\)/);
-  assert.match(src, /<AnalyticsConsent \/>/);
+  assert.match(src, /<AnalyticsConsent projectId=/);
   assert.match(src, /<PosthogDiagnostics \/>/);
 });

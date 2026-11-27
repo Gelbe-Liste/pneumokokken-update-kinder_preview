@@ -12,7 +12,7 @@ test('Dialog erlaubt Schließen ohne Consent-Änderung nur bei früherer Entsche
   assert.doesNotMatch(jsx, /pseudonymisiert|anonymisiert|Bei Zustimmung verwenden wir|Datenschutzhinweise/);
   assert.doesNotMatch(jsx, /ohne Klarnamen/);
   assert.match(jsx, /Die Analyse erfolgt nur mit Ihrer Einwilligung/);
-  assert(app.includes('<AnalyticsConsent />'));
+  assert.match(app, /<AnalyticsConsent projectId=/);
   assert(app.includes('<PosthogDiagnostics />'));
 });
 
