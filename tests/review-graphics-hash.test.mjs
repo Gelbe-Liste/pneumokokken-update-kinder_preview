@@ -10,9 +10,9 @@ const expected = [
   ['05_valenz_evidenz.png', 'bed25aa9f03a0bbe6ed9f562187aa7c41b1fa553cdebed748df6fa6f51cfc333'],
   ['08_risikogruppen.png', '5a9714d9355b508346c7e76d9266b48b666c1988516a1428666d0fc302c8c6be'],
 ];
-test('Versionierte Grafikpfade verweisen auf exakt geprüfte PNG-Dateien',()=>{
+test('Urspruengliche Grafikpfade verweisen auf exakt geprüfte PNG-Dateien',()=>{
  for(const [name,hash] of expected){
-  const path='/assets/images/review-v0391/'+name;
+  const path='/assets/images/'+name;
   assert.ok(project.pages.some(p=>p.inlineImage===path),path);
   const bytes=fs.readFileSync(new URL('../public'+path,import.meta.url));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),hash,name);

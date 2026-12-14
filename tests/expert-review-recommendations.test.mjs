@@ -35,8 +35,8 @@ test('E12/E13/E14: praxisrelevante Präzisierungen', () => {
 });
 test('Vier v0.36-Grafiken sind unter den bisherigen Pfaden in 1280 × 720 eingebunden', () => {
   for (const [chapter, name] of [['02','02_keyfacts_ipd.png'],['04','04_serotypen_im_wandel.png'],['05','05_valenz_evidenz.png'],['08','08_risikogruppen.png']]) {
-    assert.equal(page(chapter).inlineImage,'/assets/images/review-v0391/'+name);
-    const png=fs.readFileSync(new URL('../public/assets/images/review-v0391/'+name,import.meta.url));
+    assert.equal(page(chapter).inlineImage,'/assets/images/'+name);
+    const png=fs.readFileSync(new URL('../public/assets/images/'+name,import.meta.url));
     assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
     assert.equal(png.readUInt32BE(16),1280); assert.equal(png.readUInt32BE(20),720);
   }
