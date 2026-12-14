@@ -1552,7 +1552,10 @@ button.secondary-cta {
 }
 
 .cme-cta-visual {
-  background: #ffdc00;
+  background: #fff;
+  object-fit: cover;
+  object-position: center;
+  border-color: rgba(0,0,0,.08);
 }
 
 @media (max-width: 640px) {

@@ -56,7 +56,7 @@ export const project = {
     analyticsPage: "med-i-scroll-pneumokokken-update-kinder", // Legacy-Alias
     analyticsChapter1: "paediatrie-impfpraevention", // Legacy-Alias
     projectId: "pneumokokken-update-kinder",
-    contentVersion: "v0.41",
+    contentVersion: "v0.42",
     analytics: {
       page: "med.i.scroll | Pneumokokken-Impfung bei Kindern",
       pageType: "med.i.scroll",
@@ -497,28 +497,38 @@ export const project = {
       nav: "CME vertiefen",
       kicker: "CME vertiefen",
       title: "Pneumokokken-Impfung bei Kindern – Fachwissen vertiefen",
-      subtitle: "Zwei Experten, klinische Einordnung, Fallbeispiele und Lernerfolgskontrolle.",
+      subtitle: "Zwei pädiatrische Experten, zwei aufeinander abgestimmte Fortbildungen und praxisnahe Fallbeispiele.",
       background: "/assets/backgrounds/12_cme_fachwissen-bg.jpg",
       focal: "right center",
       inlineImage: "/assets/images/12_cme_cta_mockup.png",
-      inlineImageAlt: "Arbeitsmockup für den CTA zum CME-Modul Pneumokokken-Impfung bei Kindern",
+      inlineImageAlt: "Titelbild zum CME-Modul Pneumokokken-Impfung bei Kindern mit zwei Ärztinnen und Ärzten sowie mehreren Kindern in einer kinderfreundlichen Praxisszene",
+      disableGraphicOpen: true,
       tone: "light",
       align: "left",
       kind: "cta",
       long: true,
       paragraphs: [
-        "Sie möchten die Einordnung von frühestmöglichem Impfschutz, Serotypen, Impfstoffkonzepten und Risikokonstellationen vertiefen? Im CME-Modul „Pneumokokken-Impfung bei Kindern“ führen zwei pädiatrische Experten von der Evidenz zur konkreten Versorgungssituation.",
-        "Die CME verbindet drei Perspektiven: Standardimpfung und frühestmöglicher Schutz im Säuglingsalter, Impfstoffkonzepte und sich wandelnde Serotypen-Epidemiologie sowie Risikokinder, Indikationsimpfung und individuelle Versorgungssituationen. Praxisfälle übertragen diese Themen in den kinderärztlichen Alltag."
+        "Sie möchten die Einordnung von Serotypen, Impfstrategien und Risikokonstellationen vertiefen? Im CME-Modul „Pneumokokken-Impfung bei Kindern“ erfahren Sie von Dr. Michael Horn und Dr. Robert Wagner – zwei pädiatrischen Experten – in zwei aufeinander abgestimmten Fortbildungen mehr zur optimalen Impfversorgung von Kindern und Jugendlichen.",
+        "Den Schwerpunkt bilden evidenz- und impfmedizinische ebenso wie klinische Inhalte sowie Impfstrategien und Fragestellungen zu Risikogruppen mit individueller Impfentscheidung.",
+        "Die Fortbildung ist sehr praxisnah und greift typische Fragen aus der pädiatrischen Praxis sowie Fallbeispiele zur Vertiefung der Lerninhalte auf."
       ],
       bullets: [
-        "Standardimpfung im Säuglingsalter, frühestmöglicher Impfschutz und Versorgungslücken",
-        "Impfstoffkonzepte, Serotypenabdeckung und sich wandelnde Epidemiologie",
-        "Risikokinder, Indikationsimpfung und individuelle Versorgungssituationen",
-        "aktuelle STIKO 2026, Impfintervalle, Praxisfälle und FAQ [2]",
-        "Lernerfolgskontrolle"
+        "Fortbildung: Pneumokokken-Impfung bei Kindern und Risikokindern",
+        "Teil 1: Standardimpfung und frühe Weichenstellung",
+        "Teil 2: Neue STIKO-Empfehlung zu Pneumokokken | PCV20-Indikationsimpfung bei Kindern und Jugendlichen mit Risikofaktoren",
+        "Krankheitslast, Serotypenverteilung und Serotype Replacement",
+        "Konjugatprinzip, Impfstoffgenerationen, Serotypenabdeckung und Wirksamkeitsdaten",
+        "Aktuelle STIKO 2026",
+        "Grundimmunisierung, Frühgeborenen- und Nachholschemata",
+        "Impfquote, Impfstatus, Terminvergabe, Recall und Dokumentation",
+        "Elternberatung, Impfreaktionen und Impfhindernisse",
+        "Risikokinder früh erkennen und die weitere Versorgung anbahnen",
+        "Risikogruppen differenzieren und Impfentscheidungen ab zwei Jahren ableiten",
+        "Vorimpfungen mit PCV oder PPSV23 und fallbezogene Impfplanung",
+        "Praxisfälle und FAQ"
       ],
-      badges: ["2 Expertenvorträge", "geplant 2–3 CME-Punkte*", "Lernerfolgskontrolle"],
-      note: "* Die CME-Punkte sind abhängig vom finalen Vortrags- und Lernumfang und stehen bis zur Zertifizierung unter Vorbehalt. Der Button führt derzeit auf den Gelbe-Liste Campus.",
+      badges: ["2 Expertenvorträge", "3 CME-Punkte*", "verfügbar bis 19.12.2027"],
+      note: "* 3 CME-Punkte (zertifiziert) für das Lernen mit Videomaterial plus Bestehen des Wissenstests mit 10 Fragen (min. 70 %).",
       primaryCta: {
         label: "Jetzt CME-Fortbildung starten",
         url: "https://campus.gelbe-liste.de/",
