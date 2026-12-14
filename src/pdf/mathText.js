@@ -1,3 +1,5 @@
+import { measureHelvetica } from "./helveticaMetrics.js";
+
 // Helvetica's WinAnsi encoding does not contain ≥ and ≤. Use the standard
 // PDF Symbol font for these two glyphs, retaining Helvetica for all other text.
 // Adobe Symbol encoding: greaterequal = 0xB3; lessequal = 0xA3.
@@ -30,7 +32,7 @@ export function writePdfMathText(doc, text, x, y) {
           doc.setFont(font.fontName, font.fontStyle);
         } else {
           doc.text(part, left, baseline);
-          left += doc.getTextWidth(part);
+          left += measureHelvetica(doc,part);
         }
       }
     });

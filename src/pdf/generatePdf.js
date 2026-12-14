@@ -1,5 +1,7 @@
-import { jsPDF } from "jspdf";
 import { writePdfMathText } from "./mathText.js";
+
+const COMPACT_CHAPTERS = new Set(["serotypen-im-wandel", "risikogruppen"]);
+const COMPACT_PARAGRAPH = {lineHeight:4.8,after:2.4};
 
 const PAGE_W=210, PAGE_H=297, M=16, CONTENT_W=PAGE_W-(M*2), BLACK=[22,22,22], GREY=[92,92,92], YELLOW=[255,220,0], LIGHT=[244,244,244];
 
@@ -84,7 +86,18 @@ function linkParagraph(doc,state,text,url,y,logo,label,opts={}){
 
 function heading(doc,state,text,y,logo,label,level=3){if(!text)return y;const size=level===2?14:11.4;y=ensure(doc,state,y,12,logo,label);setText(doc,size,"bold",BLACK);const lines=doc.splitTextToSize(clean(text),CONTENT_W);writePdfMathText(doc,lines,M,y);return y+lines.length*(level===2?6.4:5.3)+2.5;}
 function bulletList(doc,state,items=[],y,logo,label,numbered=false){items.forEach((item,index)=>{const prefix=numbered?`${index+1}.`:"•",lines=doc.splitTextToSize(clean(item),CONTENT_W-10);y=ensure(doc,state,y,Math.max(8,lines.length*5+3),logo,label);setText(doc,10.1,numbered?"bold":"normal",numbered?YELLOW:BLACK);doc.text(prefix,M,y);setText(doc,10.1,"normal",BLACK);doc.text(lines,M+8,y);y+=lines.length*5.05+3.3;});return y;}
-function quoteBox(doc,state,text,y,logo,label,attribution){if(!text)return y;const lines=doc.splitTextToSize(clean(text),CONTENT_W-14),h=Math.max(20,lines.length*5+(attribution?12:8));y=ensure(doc,state,y,h+5,logo,label);doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CONTENT_W,h,3,3,"F");doc.setFillColor(...YELLOW);doc.rect(M,y,2.5,h,"F");setText(doc,9.8,"normal",BLACK);doc.text(lines,M+7,y+7);if(attribution){setText(doc,8.6,"bold",GREY);doc.text(`– ${clean(attribution)}`,M+7,y+h-5);}return y+h+5;}
+function quoteBox(doc,state,text,y,logo,label,attribution,compact=false){
+  if(!text)return y;
+  setText(doc,9.8,"normal",BLACK);
+  const lines=doc.splitTextToSize(clean(text),CONTENT_W-14);
+  const h=Math.max(compact?17:20,lines.length*5+(attribution?12:8));
+  y=ensure(doc,state,y,h+5,logo,label);
+  doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CONTENT_W,h,3,3,"F");
+  doc.setFillColor(...YELLOW);doc.rect(M,y,2.5,h,"F");
+  setText(doc,9.8,"normal",BLACK);doc.text(lines,M+7,y+7);
+  if(attribution){setText(doc,8.6,"bold",GREY);doc.text(`– ${clean(attribution)}`,M+7,y+h-5);}
+  return y+h+5;
+}
 function noteBox(doc,state,text,y,logo,label){
   if(!text)return y;
   const innerPad=8;
@@ -126,16 +139,16 @@ function renderAccordionItems(doc,state,page,y,logo,label){
   return y;
 }
 
-function estimateSourceGroupHeight(doc,source){
+function estimateSourceGroupHeight(doc,source,index){
   setText(doc,8.5,"normal",BLACK);
-  const textLines=doc.splitTextToSize(clean(`[0] ${source.text}`),CONTENT_W).length;
-  let h=textLines*4.25+2.5;
+  const textLines=wrappedLines(doc,`[${index+1}] ${source.text}`,CONTENT_W).length;
+  let h=textLines*4.25+1.2;
   if(source.url){
     setText(doc,7.2,"normal",[60,90,140]);
-    const urlLines=doc.splitTextToSize(clean(source.url),CONTENT_W-4).length;
-    h+=urlLines*3.7+3.5;
+    const urlLines=wrappedLines(doc,source.url,CONTENT_W-4).length;
+    h+=urlLines*3.7+2;
   }
-  return h+2;
+  return h+1;
 }
 
 function sourceContinuationHeading(doc,state,y,logo,label){
@@ -144,14 +157,15 @@ function sourceContinuationHeading(doc,state,y,logo,label){
   return y+8;
 }
 
-async function renderChapter(doc,state,page,project,logo,cache){
+export async function renderChapter(doc,state,page,project,logo,cache){
+  const compact=COMPACT_CHAPTERS.has(page.id);
   let y=addPage(doc,state,logo,project.meta.eyebrow);
   y=chapterTitle(doc,page,y);
   const chapterImage=page.inlineImage||page.poster||page.background;
   if(chapterImage){
     const d=cache.get(chapterImage);
     if(d){
-      const maxImageH=page.kind==="stats"?58:(page.kind==="cta"?68:(page.kind==="sources"?48:(page.zoomable?80:60)));
+      const maxImageH=page.kind==="stats"?58:(page.kind==="cta"?68:(page.kind==="sources"?40:(page.zoomable?(compact?70:80):60)));
       y=ensure(doc,state,y,maxImageH+5,logo,page.nav);
       y=addImage(doc,d,y,maxImageH);
     }
@@ -194,13 +208,13 @@ async function renderChapter(doc,state,page,project,logo,cache){
   if(page.kind==="sources"){
     for(let i=0;i<project.sources.length;i++){
       const s=project.sources[i];
-      const needed=estimateSourceGroupHeight(doc,s);
+      const needed=estimateSourceGroupHeight(doc,s,i);
       if(y+needed>PAGE_H-18){
         y=addPage(doc,state,logo,label);
         y=sourceContinuationHeading(doc,state,y,logo,label);
       }
-      y=paragraph(doc,state,`[${i+1}] ${s.text}`,y,logo,label,{size:8.5,lineHeight:4.25,after:1.5});
-      if(s.url)y=linkParagraph(doc,state,s.url,s.url,y,logo,label,{size:7.2,lineHeight:3.7,color:[60,90,140],indent:4,after:2.5});
+      y=paragraph(doc,state,`[${i+1}] ${s.text}`,y,logo,label,{size:8.5,lineHeight:4.25,after:1.2});
+      if(s.url)y=linkParagraph(doc,state,s.url,s.url,y,logo,label,{size:7.2,lineHeight:3.7,color:[60,90,140],indent:4,after:2});
     }
     return;
   }
@@ -244,12 +258,12 @@ async function renderChapter(doc,state,page,project,logo,cache){
     return;
   }
 
-  for(const p of page.paragraphs||[])y=paragraph(doc,state,p,y,logo,label);
+  for(const p of page.paragraphs||[])y=paragraph(doc,state,p,y,logo,label,compact?COMPACT_PARAGRAPH:{});
   if(page.highlight)y=noteBox(doc,state,page.highlight,y,logo,label);
   if(page.heading)y=heading(doc,state,page.heading,y,logo,label);
   if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label);
   if(page.numbered)y=bulletList(doc,state,page.numbered,y,logo,label,true);
-  for(const p of page.paragraphsAfter||[])y=paragraph(doc,state,p,y,logo,label);
+  for(const p of page.paragraphsAfter||[])y=paragraph(doc,state,p,y,logo,label,compact?COMPACT_PARAGRAPH:{});
 
   if(page.accordionItems?.length){
     y=renderAccordionItems(doc,state,page,y,logo,label);
@@ -260,13 +274,14 @@ async function renderChapter(doc,state,page,project,logo,cache){
     }
   }
 
-  if(page.quote)y=quoteBox(doc,state,page.quote,y,logo,label);
+  if(page.quote)y=quoteBox(doc,state,page.quote,y,logo,label,undefined,compact);
   if(page.note)y=noteBox(doc,state,page.note,y,logo,label);
 }
 
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 
 export async function generateProjectPdf({project,onProgress}={}){
+  const { jsPDF } = await import("jspdf");
   const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true,putOnlyUsedFonts:true});
   doc.setProperties({title:project.meta.title,subject:project.meta.pdfSubject||project.meta.eyebrow,author:project.meta.pdfAuthor||project.imprint.company,creator:"Gelbe Liste med.i.scroll"});
   onProgress?.(5);
