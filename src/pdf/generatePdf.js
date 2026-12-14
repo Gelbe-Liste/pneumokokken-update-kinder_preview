@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { writePdfMathText } from "./mathText.js";
 
 const PAGE_W=210, PAGE_H=297, M=16, CONTENT_W=PAGE_W-(M*2), BLACK=[22,22,22], GREY=[92,92,92], YELLOW=[255,220,0], LIGHT=[244,244,244];
 
@@ -9,8 +10,6 @@ function pdfSafe(v="") {
   return String(v)
     .replace(/\u00ad/g, "")
     .replace(/\u00a0/g, " ")
-    .replace(/≥/g, ">=")
-    .replace(/≤/g, "<=")
     .replace(/→/g, "->")
     .replace(/←/g, "<-")
     .replace(/[‐‑‒]/g, "-");
@@ -55,7 +54,9 @@ function paragraph(doc,state,text,y,logo,label,opts={}){
       continue;
     }
     y=ensure(doc,state,y,lineHeight+1,logo,label);
-    doc.text(line,M+indent,y);
+    // The header can change the active font during a page break.
+    setText(doc,size,style,color);
+    writePdfMathText(doc,line,M+indent,y);
     y+=lineHeight;
   }
   return y+(opts.after??3.2);
@@ -81,7 +82,7 @@ function linkParagraph(doc,state,text,url,y,logo,label,opts={}){
   return y+(opts.after??2);
 }
 
-function heading(doc,state,text,y,logo,label,level=3){if(!text)return y;const size=level===2?14:11.4;y=ensure(doc,state,y,12,logo,label);setText(doc,size,"bold",BLACK);const lines=doc.splitTextToSize(clean(text),CONTENT_W);doc.text(lines,M,y);return y+lines.length*(level===2?6.4:5.3)+2.5;}
+function heading(doc,state,text,y,logo,label,level=3){if(!text)return y;const size=level===2?14:11.4;y=ensure(doc,state,y,12,logo,label);setText(doc,size,"bold",BLACK);const lines=doc.splitTextToSize(clean(text),CONTENT_W);writePdfMathText(doc,lines,M,y);return y+lines.length*(level===2?6.4:5.3)+2.5;}
 function bulletList(doc,state,items=[],y,logo,label,numbered=false){items.forEach((item,index)=>{const prefix=numbered?`${index+1}.`:"•",lines=doc.splitTextToSize(clean(item),CONTENT_W-10);y=ensure(doc,state,y,Math.max(8,lines.length*5+3),logo,label);setText(doc,10.1,numbered?"bold":"normal",numbered?YELLOW:BLACK);doc.text(prefix,M,y);setText(doc,10.1,"normal",BLACK);doc.text(lines,M+8,y);y+=lines.length*5.05+3.3;});return y;}
 function quoteBox(doc,state,text,y,logo,label,attribution){if(!text)return y;const lines=doc.splitTextToSize(clean(text),CONTENT_W-14),h=Math.max(20,lines.length*5+(attribution?12:8));y=ensure(doc,state,y,h+5,logo,label);doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CONTENT_W,h,3,3,"F");doc.setFillColor(...YELLOW);doc.rect(M,y,2.5,h,"F");setText(doc,9.8,"normal",BLACK);doc.text(lines,M+7,y+7);if(attribution){setText(doc,8.6,"bold",GREY);doc.text(`– ${clean(attribution)}`,M+7,y+h-5);}return y+h+5;}
 function noteBox(doc,state,text,y,logo,label){
