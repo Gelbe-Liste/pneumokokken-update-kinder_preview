@@ -56,7 +56,7 @@ export const project = {
     analyticsPage: "med-i-scroll-pneumokokken-update-kinder", // Legacy-Alias
     analyticsChapter1: "paediatrie-impfpraevention", // Legacy-Alias
     projectId: "pneumokokken-update-kinder",
-    contentVersion: "v0.32",
+    contentVersion: "v0.38",
     analytics: {
       page: "med.i.scroll | Pneumokokken-Impfung bei Kindern",
       pageType: "med.i.scroll",
@@ -190,7 +190,7 @@ export const project = {
       quote: "Eine vollständige und möglichst frühzeitige Immunisierung bleibt ein zentrales Versorgungsziel. [6,7]",
       bullets: [
         "Zur medizinischen Einordnung: 685 gemeldete Fälle invasiver Pneumokokken-Erkrankungen (Invasive Pneumokokken Disease, IPD) bei 2–17-Jährigen von Januar 2023 bis Mitte Dezember 2025; davon 18 Todesfälle im genannten Meldezeitraum [1]",
-        "Pneumokokken-Pneumonien sind in diesen IPD-Zahlen nicht erfasst. Krankenhausdiagnosedaten bilden die tatsächliche Krankheitslast nur unvollständig ab. [4]",
+        "Nicht-bakteriämische Pneumonien sind in diesen IPD-Zahlen nicht erfasst. Krankenhausdiagnosedaten bilden die tatsächliche Krankheitslast nur unvollständig ab. [4]",
         "Kinder mit definierten Risikofaktoren tragen ein deutlich erhöhtes Risiko für invasive Pneumokokken-Erkrankungen. [1]",
         "Impfstatus, Risikoprofil und nächster fälliger Impftermin gemeinsam prüfen."
       ]
@@ -213,8 +213,8 @@ export const project = {
       zoomable: true,
       paragraphs: [
         "Streptococcus pneumoniae kann den oberen Respirationstrakt asymptomatisch besiedeln. Kinder unter 5 Jahren sind das wichtigste Reservoir; 40–60 % dieser Altersgruppe sind kolonisiert und tragen damit wesentlich zur Transmission bei. [1]",
-        "Das klinische Spektrum reicht von häufigeren Manifestationen wie akuter Otitis media und Pneumonie bis zu selteneren, aber potenziell besonders schweren invasiven Pneumokokken-Erkrankungen (Invasive Pneumokokken Disease, IPD) wie Bakteriämie/Sepsis und Meningitis. [1,4]",
-        "Pneumokokken-Pneumonien sind in IPD-Zahlen nicht erfasst; zugleich ist die tatsächliche Krankheitslast nur unvollständig abbildbar. Präventionsentscheidungen orientieren sich daher an Alter, Impfstatus und individuellem Risikoprofil. [1,2,4]"
+        "Das klinische Spektrum reicht von häufigeren Manifestationen wie akuter Otitis media und nicht-bakteriämischer Pneumonie bis zu selteneren, aber potenziell besonders schweren invasiven Pneumokokken-Erkrankungen (Invasive Pneumokokken Disease, IPD) wie Bakteriämie/Sepsis, bakteriämischer Pneumonie und Meningitis. [1,4]",
+        "Nicht-bakteriämische Pneumonien sind in IPD-Zahlen nicht erfasst; zugleich ist die tatsächliche Krankheitslast nur unvollständig abbildbar. Präventionsentscheidungen orientieren sich daher an Alter, Impfstatus und individuellem Risikoprofil. [1,2,4]"
       ],
       quote: "Von der asymptomatischen Besiedelung bis zur invasiven Erkrankung reicht ein breites klinisches Spektrum – entscheidend sind Prävention und Risikoorientierung. [1,2,4]"
     },
