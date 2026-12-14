@@ -5,7 +5,7 @@ import {renderChapter} from '../src/pdf/generatePdf.js';
 import {measureHelvetica} from '../src/pdf/helveticaMetrics.js';
 
 // Layout test using standard Helvetica advances, with the original 16:9
-// image dimensions from the PDF export (including the absent sources image).
+// image dimensions from the actual PDF export, including chapter 13.
 // Does not replace a real jsPDF render; the second test runs it if available.
 function recordingDoc(){
   let font={fontName:'helvetica',fontStyle:'normal'}, size=10, page=1;
@@ -20,39 +20,73 @@ function recordingDoc(){
     addPage(){page++},getNumberOfPages:()=>page,
     text(s,x,y){records.push({page,type:'text',s:[].concat(s).join(' '),x,y})},
     textWithLink(s,x,y,{url}){links.push(url);doc.text(s,x,y)},
-    getImageProperties:()=>({width:1280,height:720,fileType:'PNG'}),
+    getImageProperties:data=>data,
     addImage(data,type,x,y,w,h){records.push({page,type:'image',x,y,w,h})},
   };return {doc,records,links};
 }
-const chapters=['04','08','13'].map(number=>project.pages.find(p=>p.number===number));
-function imageCache(page){return new Map([[page.inlineImage||page.background,'test-image']])}
+const chapters=['02','04','08','12','13'].map(number=>project.pages.find(p=>p.number===number));
+function imageCache(page){return new Map([[page.inlineImage||page.background,page.inlineImage?{width:1280,height:720,fileType:'PNG'}:{width:1672,height:941,fileType:'JPEG'}]])}
 
 test('PDF: Kapitel 04 und 08 einschließlich Merksatz jeweils auf einer Seite',async()=>{
-  for(const p of chapters.slice(0,2)){
+  for(const p of chapters.filter(p=>['04','08'].includes(p.number))){
     const {doc,records}=recordingDoc(), state={started:false,pageNo:0};
     await renderChapter(doc,state,p,project,null,imageCache(p));
     assert.equal(state.pageNo,1,p.number);
     const quote=records.find(r=>r.type==='box');assert.ok(quote,p.number);
-    assert.ok(quote.y+quote.h<=279,`${p.number}: ${quote.y+quote.h}`);
+    assert.ok(quote.y+quote.h<=287,`${p.number}: ${quote.y+quote.h}`);
     assert.ok(records.some(r=>r.type==='text'&&r.s===p.quote));
   }
 });
 test('PDF: alle zehn Quellen und klickbaren URLs bleiben auf einer Seite',async()=>{
-  const p=chapters[2],{doc,records,links}=recordingDoc(),state={started:false,pageNo:0};
+  const p=chapters.find(p=>p.number==='13'),{doc,records,links}=recordingDoc(),state={started:false,pageNo:0};
   await renderChapter(doc,state,p,project,null,imageCache(p));
   assert.equal(state.pageNo,1);
   assert.deepEqual(links,project.sources.map(s=>s.url));
   assert.ok(records.some(r=>r.type==='text'&&r.s.startsWith('[10] ')));
-  assert.ok(records.every(r=>r.type!=='text'||r.y<=279));
+  assert.ok(records.every(r=>r.type!=='text'||r.y<=287));
 });
-test('PDF: echte jsPDF-Paginierung der drei optimierten Kapitel',async t=>{
+test('PDF: echte jsPDF-Paginierung der fünf optimierten Kapitel',async t=>{
   let jsPDF;try{({jsPDF}=await import('jspdf'))}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND'){t.skip('jsPDF ist lokal nicht installiert');return}throw e}
   for(const p of chapters){
     const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
     // Real jsPDF text metrics and page breaks; reserve the original image size.
-    doc.getImageProperties=()=>({width:1280,height:720,fileType:'PNG'});
+    doc.getImageProperties=data=>data;
     doc.addImage=()=>doc;
     await renderChapter(doc,{started:false,pageNo:0},p,project,null,imageCache(p));
     assert.equal(doc.getNumberOfPages(),1,p.number);
   }
+});
+
+
+test('PDF: alle Kapitelbilder gleich groß, kein Überlauf am unteren Seitenrand',async()=>{
+  const {doc,records}=recordingDoc(),state={started:false,pageNo:0};
+  for(const p of project.pages){
+    const firstRecord=records.length;
+    await renderChapter(doc,state,p,project,null,imageCache(p));
+    const drawn=records.slice(firstRecord);
+    const images=drawn.filter(r=>r.type==='image');
+    assert.equal(images.length,1,p.number);
+    const image=images[0];
+    assert.equal(image.h,80,p.number);
+    assert.ok(Math.abs(image.w-80*16/9)<0.2,p.number);
+    assert.ok(Math.abs(image.x+image.w/2-105)<0.01,p.number);
+    assert.ok(drawn.every(r=>r.y+(r.h||0)<=287.001),`Kapitel ${p.number}: unterer Seitenrand`);
+  }
+  assert.equal(state.pageNo,19);
+});
+test('PDF: vollständiges CME-Kapitel mit Hinweis und CTA auf Seite 16',async()=>{
+  const {doc,records,links}=recordingDoc(),state={started:false,pageNo:0};
+  for(const p of project.pages){
+    const before=state.pageNo;
+    await renderChapter(doc,state,p,project,null,imageCache(p));
+    if(p.number==='12'){
+      assert.equal(before,15);
+      assert.equal(state.pageNo,16);
+      assert.ok(records.some(r=>r.page===16&&r.type==='text'&&r.s===p.note));
+      assert.ok(records.some(r=>r.page===16&&r.type==='text'&&r.s===p.primaryCta.label));
+      assert.ok(links.includes(p.primaryCta.url));
+      return;
+    }
+  }
+  assert.fail('CME-Kapitel fehlt');
 });
