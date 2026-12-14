@@ -56,7 +56,7 @@ export const project = {
     analyticsPage: "med-i-scroll-pneumokokken-update-kinder", // Legacy-Alias
     analyticsChapter1: "paediatrie-impfpraevention", // Legacy-Alias
     projectId: "pneumokokken-update-kinder",
-    contentVersion: "v0.42",
+    contentVersion: "v0.43",
     analytics: {
       page: "med.i.scroll | Pneumokokken-Impfung bei Kindern",
       pageType: "med.i.scroll",
@@ -497,38 +497,48 @@ export const project = {
       nav: "CME vertiefen",
       kicker: "CME vertiefen",
       title: "Pneumokokken-Impfung bei Kindern – Fachwissen vertiefen",
-      subtitle: "Zwei pädiatrische Experten, zwei aufeinander abgestimmte Fortbildungen und praxisnahe Fallbeispiele.",
+      subtitle: "Zwei Fortbildungsteile, klinische Einordnung, Fallbeispiele und Lernerfolgskontrolle.",
       background: "/assets/backgrounds/12_cme_fachwissen-bg.jpg",
       focal: "right center",
       inlineImage: "/assets/images/12_cme_cta_mockup.png",
-      inlineImageAlt: "Titelbild zum CME-Modul Pneumokokken-Impfung bei Kindern mit zwei Ärztinnen und Ärzten sowie mehreren Kindern in einer kinderfreundlichen Praxisszene",
+      inlineImageAlt: "Titelbild zur Pneumokokken-Impfung bei Kindern: medizinisches Personal und Kinder in einer kinderfreundlichen Praxis",
       disableGraphicOpen: true,
       tone: "light",
       align: "left",
       kind: "cta",
       long: true,
       paragraphs: [
-        "Sie möchten die Einordnung von Serotypen, Impfstrategien und Risikokonstellationen vertiefen? Im CME-Modul „Pneumokokken-Impfung bei Kindern“ erfahren Sie von Dr. Michael Horn und Dr. Robert Wagner – zwei pädiatrischen Experten – in zwei aufeinander abgestimmten Fortbildungen mehr zur optimalen Impfversorgung von Kindern und Jugendlichen.",
-        "Den Schwerpunkt bilden evidenz- und impfmedizinische ebenso wie klinische Inhalte sowie Impfstrategien und Fragestellungen zu Risikogruppen mit individueller Impfentscheidung.",
-        "Die Fortbildung ist sehr praxisnah und greift typische Fragen aus der pädiatrischen Praxis sowie Fallbeispiele zur Vertiefung der Lerninhalte auf."
+        "Vertiefen Sie Ihr Wissen zu Serotypen, Impfstrategien und Risikokonstellationen. Die beiden Referenten verbinden impfmedizinische Evidenz mit klinischen Fragestellungen und individueller Impfentscheidung. Praxisfragen und ein fortgeführtes Fallbeispiel unterstützen den Transfer in den Versorgungsalltag."
       ],
+      expertsHeading: "Ihre Referenten",
+      experts: [
+        {
+          name: "Dr. med. Michael Horn",
+          role: "Facharzt für Kinder- und Jugendmedizin",
+          part: "Teil 1",
+          focus: "Standardimpfung und frühe Weichenstellung",
+          image: "/assets/images/12_expert_horn.webp",
+          alt: "Porträt von Dr. med. Michael Horn"
+        },
+        {
+          name: "Dr. med. Robert Wagner, PhD",
+          role: "Kinder- und Jugendmedizin · Kinder-, Jugend- und EMAH-Kardiologie",
+          part: "Teil 2",
+          focus: "Neue STIKO-Empfehlung zu Pneumokokken: PCV20-Indikationsimpfung bei Kindern und Jugendlichen mit Risikofaktoren",
+          image: "/assets/images/12_expert_wagner.webp",
+          alt: "Porträt von Dr. med. Robert Wagner"
+        }
+      ],
+      topicsHeading: "Diese Themen erwarten Sie",
       bullets: [
-        "Fortbildung: Pneumokokken-Impfung bei Kindern und Risikokindern",
-        "Teil 1: Standardimpfung und frühe Weichenstellung",
-        "Teil 2: Neue STIKO-Empfehlung zu Pneumokokken | PCV20-Indikationsimpfung bei Kindern und Jugendlichen mit Risikofaktoren",
-        "Krankheitslast, Serotypenverteilung und Serotype Replacement",
-        "Konjugatprinzip, Impfstoffgenerationen, Serotypenabdeckung und Wirksamkeitsdaten",
-        "Aktuelle STIKO 2026",
-        "Grundimmunisierung, Frühgeborenen- und Nachholschemata",
-        "Impfquote, Impfstatus, Terminvergabe, Recall und Dokumentation",
-        "Elternberatung, Impfreaktionen und Impfhindernisse",
-        "Risikokinder früh erkennen und die weitere Versorgung anbahnen",
-        "Risikogruppen differenzieren und Impfentscheidungen ab zwei Jahren ableiten",
-        "Vorimpfungen mit PCV oder PPSV23 und fallbezogene Impfplanung",
-        "Praxisfälle und FAQ"
+        "Krankheitslast, Serotypenverteilung und Serotype Replacement; Konjugatprinzip, Impfstoffgenerationen, Serotypenabdeckung und Wirksamkeitsdaten",
+        "Aktuelle STIKO 2026: Grundimmunisierung, Frühgeborenen- und Nachholschemata",
+        "Impfquote, Impfstatus, Terminvergabe, Recall und Dokumentation; Elternberatung, Impfreaktionen und Impfhindernisse",
+        "Risikokinder früh erkennen, Risikogruppen differenzieren und Impfentscheidungen ab zwei Jahren ableiten",
+        "Vorimpfungen mit PCV oder PPSV23, fallbezogene Impfplanung, Praxisfälle und FAQ"
       ],
-      badges: ["2 Expertenvorträge", "3 CME-Punkte*", "verfügbar bis 19.12.2027"],
-      note: "* 3 CME-Punkte (zertifiziert) für das Lernen mit Videomaterial plus Bestehen des Wissenstests mit 10 Fragen (min. 70 %).",
+      badges: ["2 Fortbildungsteile", "3 CME-Punkte* (zertifiziert)", "Verfügbar bis 19.12.2027"],
+      note: "* Die 3 CME-Punkte erhalten Sie nach dem Lernen mit dem Videomaterial und dem Bestehen des Wissenstests mit 10 Fragen (mindestens 70 % richtige Antworten).",
       primaryCta: {
         label: "Jetzt CME-Fortbildung starten",
         url: "https://campus.gelbe-liste.de/",

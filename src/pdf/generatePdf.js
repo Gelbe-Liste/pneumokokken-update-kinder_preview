@@ -92,7 +92,7 @@ function linkParagraph(doc,state,text,url,y,logo,label,opts={}){
 }
 
 function heading(doc,state,text,y,logo,label,level=3){if(!text)return y;const size=level===2?14:11.4;y=ensure(doc,state,y,12,logo,label);setText(doc,size,"bold",BLACK);const lines=doc.splitTextToSize(clean(text),CONTENT_W);writePdfMathText(doc,lines,M,y);return y+lines.length*(level===2?6.4:5.3)+2.5;}
-function bulletList(doc,state,items=[],y,logo,label,numbered=false,compact=false){items.forEach((item,index)=>{const prefix=numbered?`${index+1}.`:"•";setText(doc,10.1,"normal",BLACK);const lines=doc.splitTextToSize(clean(item),CONTENT_W-10);const lineHeight=compact?4.7:5.05,after=compact?1.8:3.3;y=ensure(doc,state,y,Math.max(7,lines.length*lineHeight+after),logo,label);setText(doc,10.1,numbered?"bold":"normal",numbered?YELLOW:BLACK);doc.text(prefix,M,y);setText(doc,10.1,"normal",BLACK);lines.forEach((line,i)=>writePdfMathText(doc,line,M+8,y+i*lineHeight));y+=lines.length*lineHeight+after;});return y;}
+function bulletList(doc,state,items=[],y,logo,label,numbered=false,compact=false,tight=false){items.forEach((item,index)=>{const prefix=numbered?`${index+1}.`:"•";setText(doc,10.1,"normal",BLACK);const lines=doc.splitTextToSize(clean(item),CONTENT_W-10);const lineHeight=tight?4.25:compact?4.7:5.05,after=tight?0.8:compact?1.8:3.3;y=ensure(doc,state,y,Math.max(7,lines.length*lineHeight+after),logo,label);setText(doc,10.1,numbered?"bold":"normal",numbered?YELLOW:BLACK);doc.text(prefix,M,y);setText(doc,10.1,"normal",BLACK);lines.forEach((line,i)=>writePdfMathText(doc,line,M+8,y+i*lineHeight));y+=lines.length*lineHeight+after;});return y;}
 function quoteBox(doc,state,text,y,logo,label,attribution,compact=false){
   if(!text)return y;
   setText(doc,9.8,"normal",BLACK);
@@ -255,14 +255,27 @@ export async function renderChapter(doc,state,page,project,logo,cache){
   }
 
   if(page.kind==="cta"){
-    for(const p of page.paragraphs||[])y=paragraph(doc,state,p,y,logo,label,COMPACT_PARAGRAPH);
-    if(page.badges?.length)y=bulletList(doc,state,page.badges,y,logo,label,false,true);
-    if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label,false,true);
-    if(page.primaryCta?.url){
-      y=heading(doc,state,page.primaryCta.label,y,logo,label);
-      y=linkParagraph(doc,state,page.primaryCta.url,page.primaryCta.url,y,logo,label,{size:8.4,color:[60,90,140],indent:0});
+    const compactHeading={size:10.4,style:"bold",lineHeight:4.7,after:1.4};
+    if(page.badges?.length)y=paragraph(doc,state,page.badges.join(" · "),y,logo,label,{size:9.6,style:"bold",lineHeight:4.5,after:2.5});
+    for(const p of page.paragraphs||[])y=paragraph(doc,state,p,y,logo,label,{lineHeight:4.5,after:2});
+    if(page.experts?.length){
+      y=paragraph(doc,state,page.expertsHeading||"Ihre Referenten",y,logo,label,compactHeading);
+      for(const expert of page.experts){
+        y=ensure(doc,state,y,19,logo,label);
+        y=paragraph(doc,state,`${expert.part} – ${expert.name}`,y,logo,label,{size:10.1,style:"bold",lineHeight:4.4,after:0.4});
+        y=paragraph(doc,state,`${expert.role}. ${expert.focus}`,y,logo,label,{size:9.6,lineHeight:4.3,after:1.5});
+      }
     }
-    if(page.note)y=noteBox(doc,state,page.note,y,logo,label);
+    if(page.topicsHeading)y=paragraph(doc,state,page.topicsHeading,y,logo,label,compactHeading);
+    if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label,false,true,true);
+    if(page.primaryCta?.url){
+      setText(doc,8.9,"normal",BLACK);
+      const noteHeight=page.note?doc.splitTextToSize(clean(page.note),CONTENT_W).length*4.2+2:0;
+      y=ensure(doc,state,y,13+noteHeight,logo,label);
+      y=paragraph(doc,state,page.primaryCta.label,y,logo,label,compactHeading);
+      y=linkParagraph(doc,state,page.primaryCta.url,page.primaryCta.url,y,logo,label,{size:8.4,color:[60,90,140],indent:0,lineHeight:3.8,after:1.8});
+    }
+    if(page.note)y=paragraph(doc,state,page.note,y,logo,label,{size:8.9,lineHeight:4.2,after:0.5,color:GREY});
     return;
   }
 

@@ -25,7 +25,7 @@ function recordingDoc(){
   };return {doc,records,links};
 }
 const chapters=['02','04','08','12','13'].map(number=>project.pages.find(p=>p.number===number));
-function imageCache(page){return new Map([[page.inlineImage||page.background,page.inlineImage?{width:1280,height:720,fileType:'PNG'}:{width:1672,height:941,fileType:'JPEG'}]])}
+function imageCache(page){return new Map([[page.inlineImage||page.background,page.number==='12'?{width:1386,height:864,fileType:'PNG'}:page.inlineImage?{width:1280,height:720,fileType:'PNG'}:{width:1672,height:941,fileType:'JPEG'}]])}
 
 test('PDF: Kapitel 04 und 08 einschließlich Merksatz jeweils auf einer Seite',async()=>{
   for(const p of chapters.filter(p=>['04','08'].includes(p.number))){
@@ -68,7 +68,7 @@ test('PDF: alle Kapitelbilder gleich groß, kein Überlauf am unteren Seitenrand
     assert.equal(images.length,1,p.number);
     const image=images[0];
     assert.equal(image.h,80,p.number);
-    assert.ok(Math.abs(image.w-80*16/9)<0.2,p.number);
+    assert.ok(Math.abs(image.w-80*(p.number==='12'?1386/864:16/9))<0.2,p.number);
     assert.ok(Math.abs(image.x+image.w/2-105)<0.01,p.number);
     assert.ok(drawn.every(r=>r.y+(r.h||0)<=287.001),`Kapitel ${p.number}: unterer Seitenrand`);
   }
@@ -82,7 +82,9 @@ test('PDF: vollständiges CME-Kapitel mit Hinweis und CTA auf Seite 16',async()=
     if(p.number==='12'){
       assert.equal(before,15);
       assert.equal(state.pageNo,16);
-      assert.ok(records.some(r=>r.page===16&&r.type==='text'&&r.s===p.note));
+      const texts=records.filter(r=>r.page===16&&r.type==='text').map(r=>r.s).join(' ');
+      assert.ok(texts.includes(p.note));
+      for(const expert of p.experts){assert.ok(texts.includes(expert.name));assert.ok(texts.includes(expert.focus));}
       assert.ok(records.some(r=>r.page===16&&r.type==='text'&&r.s===p.primaryCta.label));
       assert.ok(links.includes(p.primaryCta.url));
       return;

@@ -1516,6 +1516,67 @@ button.secondary-cta {
   border-color: rgba(255,255,255,.16);
 }
 
+
+.experts-teaser {
+  margin: 24px 0 14px;
+}
+
+.experts-teaser__heading {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.experts-teaser__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.expert-card {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: var(--radius-control);
+  box-shadow: 0 12px 30px rgba(0,0,0,.08);
+}
+
+.expert-card__image {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: #f3f3f3;
+}
+
+.expert-card__body h4 {
+  margin: 0 0 4px;
+  font-size: .98rem;
+  line-height: 1.2;
+}
+
+.expert-card__role,
+.expert-card__focus {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.35;
+}
+
+.expert-card__role {
+  color: rgba(17,17,17,.8);
+}
+
+.expert-card__focus {
+  margin-top: 6px;
+  font-weight: 800;
+}
+
 .cme-badges {
   display: flex;
   flex-wrap: wrap;
@@ -1547,8 +1608,9 @@ button.secondary-cta {
 .primary-cta--cme {
   min-height: 58px;
   font-size: 1.05rem;
-  background: #111;
-  color: #fff;
+  background: var(--yellow);
+  color: #111;
+  box-shadow: 0 10px 24px rgba(0,0,0,.12);
 }
 
 .cme-cta-visual {
@@ -1562,6 +1624,19 @@ button.secondary-cta {
   .inline-figure--chapter {
     margin-top: 18px;
     aspect-ratio: auto;
+  }
+  .experts-teaser__grid {
+    grid-template-columns: 1fr;
+  }
+  .expert-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+  .expert-card__image {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
   }
   .cme-badges {
     gap: 7px;
@@ -2139,4 +2214,33 @@ button.secondary-cta {
 .accordion-group--faq .accordion__body p,
 .accordion-group--cases .accordion__body p {
   color: #111;
+}
+
+/* v0.43 – CME chapter only: responsive, non-interactive speaker cards. */
+#cme-vertiefung .cme-cta-visual { display:block; width:100%; height:auto; max-height:none; aspect-ratio:auto; object-fit:contain; box-shadow:none; margin-bottom:16px; }
+#cme-vertiefung .cme-badges { gap:8px; margin:0 0 20px; }
+#cme-vertiefung .cme-badges span { background:#eee; color:#111; font-weight:800; font-size:.8rem; }
+#cme-vertiefung .cme-badges span:nth-child(2) { background:#111; color:#fff; }
+#cme-vertiefung .experts-teaser { margin:26px 0; }
+#cme-vertiefung .experts-teaser__heading, #cme-vertiefung .cme-section-heading { font-size:1.15rem; text-transform:none; letter-spacing:0; margin:0 0 13px; font-weight:900; }
+#cme-vertiefung .experts-teaser__grid { gap:12px; align-items:stretch; }
+#cme-vertiefung .expert-card { display:flex; flex-direction:column; align-items:stretch; gap:14px; padding:16px; min-width:0; background:#fff; box-shadow:none; border:1px solid #dcdcdc; border-radius:12px; }
+#cme-vertiefung .expert-card__identity { display:flex; align-items:center; gap:12px; min-width:0; }
+#cme-vertiefung .expert-card__image { width:80px; height:80px; flex:0 0 80px; border-radius:50%; object-fit:cover; object-position:50% 40%; }
+#cme-vertiefung .expert-card:nth-child(2) .expert-card__image { object-position:50% 31%; }
+#cme-vertiefung .expert-card__body { min-width:0; }
+#cme-vertiefung .expert-card__body h4 { font-size:1rem; line-height:1.25; font-weight:900; margin:0 0 5px; overflow-wrap:break-word; }
+#cme-vertiefung .expert-card__role { font-size:.79rem; line-height:1.4; margin:0; color:#525252; }
+#cme-vertiefung .expert-card__lecture { border-top:1px solid #e4e4e4; padding-top:12px; }
+#cme-vertiefung .expert-card__part { font-size:.73rem; font-weight:900; color:#5f5100; text-transform:uppercase; letter-spacing:.08em; }
+#cme-vertiefung .expert-card__focus { font-size:.93rem; line-height:1.38; font-weight:800; margin:5px 0 0; }
+#cme-vertiefung .cme-bullet-list { margin-top:0; }
+#cme-vertiefung .cme-bullet-list li { margin:8px 0; }
+#cme-vertiefung .primary-cta--cme { background:var(--yellow,#ffdc00); color:#111; width:100%; border:1px solid rgba(17,17,17,.12); min-height:56px; box-shadow:none; }
+#cme-vertiefung .primary-cta--cme:hover { background:#f0d000; color:#111; }
+#cme-vertiefung .cme-certification-note { margin:14px 0 0; font-size:.85rem; line-height:1.5; color:#444; border-left:3px solid var(--yellow,#ffdc00); padding:3px 0 3px 12px; }
+@media (max-width:640px) {
+ #cme-vertiefung .experts-teaser__grid { grid-template-columns:1fr; }
+ #cme-vertiefung .expert-card { padding:14px; }
+ #cme-vertiefung .cme-badges span { font-size:.75rem; }
 }
