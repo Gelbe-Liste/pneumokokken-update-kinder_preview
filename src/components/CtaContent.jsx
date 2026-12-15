@@ -54,7 +54,7 @@ export default function CtaContent({ page, project, onOpenGraphic }) {
       {page.topicsHeading && <h3 className="cme-section-heading">{page.topicsHeading}</h3>}
       {page.bullets?.length > 0 && <ul className="editorial-list cme-bullet-list">{page.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}
       {cta?.url && <div className="cta-row cta-row--final"><a className="primary-cta primary-cta--cme" href={cta.url} target="_blank" rel="noreferrer" onClick={onCta}>{cta.label}</a></div>}
-      {page.note && <p className="cme-certification-note">{page.note}</p>}
+      {page.note && <p className="editorial-quote cme-certification-note">{page.note}</p>}
       {onOpenGraphic && !hasInlineGraphic && <div className="graphic-open-row"><button type="button" className="graphic-open-button" onClick={onOpenGraphic} aria-label="Grafik öffnen"><span className="graphic-open-button__icon" aria-hidden="true">⌕</span><span>Grafik öffnen</span></button></div>}
     </ContentCard>
   );

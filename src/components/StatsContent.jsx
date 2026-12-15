@@ -120,6 +120,11 @@ export default function StatsContent({ page, onOpenGraphic }) {
           </button>
         </div>
       )}
+      {page.takeaway && (
+        <aside className="editorial-quote stats-takeaway">
+          <strong>{page.takeaway.lead}</strong>{" "}{page.takeaway.text}
+        </aside>
+      )}
     </ContentCard>
   );
 }

@@ -24,7 +24,7 @@ function recordingDoc(){
     addImage(data,type,x,y,w,h){records.push({page,type:'image',x,y,w,h})},
   };return {doc,records,links};
 }
-const chapters=['02','04','08','12','13'].map(number=>project.pages.find(p=>p.number===number));
+const chapters=['02','04','08','09','12','13'].map(number=>project.pages.find(p=>p.number===number));
 function imageCache(page){return new Map([[page.inlineImage||page.background,page.number==='12'?{width:1386,height:864,fileType:'PNG'}:page.inlineImage?{width:1280,height:720,fileType:'PNG'}:{width:1672,height:941,fileType:'JPEG'}]])}
 
 test('PDF: Kapitel 04 und 08 einschließlich Merksatz jeweils auf einer Seite',async()=>{
@@ -33,7 +33,7 @@ test('PDF: Kapitel 04 und 08 einschließlich Merksatz jeweils auf einer Seite',a
     await renderChapter(doc,state,p,project,null,imageCache(p));
     assert.equal(state.pageNo,1,p.number);
     const quote=records.find(r=>r.type==='box');assert.ok(quote,p.number);
-    assert.ok(quote.y+quote.h<=287,`${p.number}: ${quote.y+quote.h}`);
+    assert.ok(quote.y+quote.h<=291,`${p.number}: ${quote.y+quote.h}`);
     assert.ok(records.some(r=>r.type==='text'&&r.s===p.quote));
   }
 });
@@ -43,7 +43,7 @@ test('PDF: alle zehn Quellen und klickbaren URLs bleiben auf einer Seite',async(
   assert.equal(state.pageNo,1);
   assert.deepEqual(links,project.sources.map(s=>s.url));
   assert.ok(records.some(r=>r.type==='text'&&r.s.startsWith('[10] ')));
-  assert.ok(records.every(r=>r.type!=='text'||r.y<=287));
+  assert.ok(records.every(r=>r.type!=='text'||r.y<=291));
 });
 test('PDF: echte jsPDF-Paginierung der fünf optimierten Kapitel',async t=>{
   let jsPDF;try{({jsPDF}=await import('jspdf'))}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND'){t.skip('jsPDF ist lokal nicht installiert');return}throw e}
@@ -70,25 +70,49 @@ test('PDF: alle Kapitelbilder gleich groß, kein Überlauf am unteren Seitenrand
     assert.equal(image.h,80,p.number);
     assert.ok(Math.abs(image.w-80*(p.number==='12'?1386/864:16/9))<0.2,p.number);
     assert.ok(Math.abs(image.x+image.w/2-105)<0.01,p.number);
-    assert.ok(drawn.every(r=>r.y+(r.h||0)<=287.001),`Kapitel ${p.number}: unterer Seitenrand`);
+    assert.ok(drawn.every(r=>r.y+(r.h||0)<=291.001),`Kapitel ${p.number}: unterer Seitenrand`);
   }
-  assert.equal(state.pageNo,19);
+  assert.equal(state.pageNo,18);
 });
-test('PDF: vollständiges CME-Kapitel mit Hinweis und CTA auf Seite 16',async()=>{
+test('PDF: vollständiges CME-Kapitel mit Hinweis und CTA auf einer Seite (Simulation: Seite 15)',async()=>{
   const {doc,records,links}=recordingDoc(),state={started:false,pageNo:0};
   for(const p of project.pages){
     const before=state.pageNo;
     await renderChapter(doc,state,p,project,null,imageCache(p));
     if(p.number==='12'){
-      assert.equal(before,15);
-      assert.equal(state.pageNo,16);
-      const texts=records.filter(r=>r.page===16&&r.type==='text').map(r=>r.s).join(' ');
+      assert.equal(before,14);
+      assert.equal(state.pageNo,before+1);
+      const texts=records.filter(r=>r.page===before+1&&r.type==='text').map(r=>r.s).join(' ');
       assert.ok(texts.includes(p.note));
       for(const expert of p.experts){assert.ok(texts.includes(expert.name));assert.ok(texts.includes(expert.focus));}
-      assert.ok(records.some(r=>r.page===16&&r.type==='text'&&r.s===p.primaryCta.label));
+      assert.ok(records.some(r=>r.page===before+1&&r.type==='text'&&r.s===p.primaryCta.label));
       assert.ok(links.includes(p.primaryCta.url));
       return;
     }
   }
   assert.fail('CME-Kapitel fehlt');
+});
+
+
+test('PDF: durchgängig einheitlicher Kopf, neuer Merkkasten und STIKO-Kapitel ohne Übertrag',async()=>{
+  const {doc,records}=recordingDoc(),state={started:false,pageNo:0};
+  for(const p of project.pages){
+    const before=state.pageNo;
+    await renderChapter(doc,state,p,project,null,imageCache(p));
+    if(p.number==='02'){
+      assert.equal(state.pageNo,before+1);
+      const image=records.find(r=>r.page===before+1&&r.type==='image');
+      const box=records.find(r=>r.page===before+1&&r.type==='box');
+      assert.ok(box.y>=image.y+image.h);
+      const contents=records.filter(r=>r.page===before+1&&r.type==='text').map(r=>r.s).join(' ');
+      assert.ok(contents.includes(p.takeaway.lead));assert.ok(contents.includes(p.takeaway.text));
+    }
+    if(p.number==='09'){
+      assert.equal(state.pageNo,before+1);
+      assert.ok(records.filter(r=>r.page===before+1&&r.type==='text').map(r=>r.s).join(' ').includes(p.note));
+    }
+  }
+  const headers=records.filter(r=>r.type==='text'&&r.x===40&&r.y===16);
+  assert.equal(headers.length,state.pageNo);
+  assert.ok(headers.every(r=>r.s==='PÄDIATRIE · IMPFPRÄVENTION'));
 });

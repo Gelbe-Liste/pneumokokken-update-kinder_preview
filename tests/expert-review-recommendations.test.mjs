@@ -28,7 +28,7 @@ test('E06/E07/E09/E10: Serotypen, PCV20 und historischer Kontext', () => {
 test('E12/E13/E14: praxisrelevante Präzisierungen', () => {
   assert.match(text('08'), /ohne Einschränkung nach Schweregrad/);
   assert.match(caseText('case-b'), /ohne Einschränkung nach Schweregrad/);
-  assert.match(text('08'), /möglichst vor Beginn einer immunsuppressiven Therapie/);
+  assert.match(text('08'), /möglichst vor der Intervention erfolgen\. Ebenso vor Beginn einer immunsuppressiven Therapie\./);
   assert.match(caseText('case-c'), /möglichst vor Beginn einer immunsuppressiven Therapie/);
   assert.match(caseText('case-d'), /unter zwei Jahren.*Standard-Grundimmunisierung/);
   assert.match(caseText('case-d'), /individuell mit dem implantierenden Zentrum abgestimmt/);

@@ -229,7 +229,7 @@ h1, h2, h3, p { text-wrap: pretty; }
 .primary-cta { background: #005073; color: white; }
 .secondary-cta { background: var(--yellow); color: #111; }
 .primary-cta:hover, .secondary-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-.sources-list { margin: 0; padding-left: 1.4rem; max-height: 48vh; overflow-y: auto; padding-right: 12px; }
+.sources-list { margin: 0; padding-left: 1.4rem; max-height: none; overflow: visible; padding-right: 0; }
 .sources-list li { margin: 0 0 13px; font-size: .78rem; line-height: 1.45; }
 .sources-list a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
@@ -2238,9 +2238,14 @@ button.secondary-cta {
 #cme-vertiefung .cme-bullet-list li { margin:8px 0; }
 #cme-vertiefung .primary-cta--cme { background:var(--yellow,#ffdc00); color:#111; width:100%; border:1px solid rgba(17,17,17,.12); min-height:56px; box-shadow:none; }
 #cme-vertiefung .primary-cta--cme:hover { background:#f0d000; color:#111; }
-#cme-vertiefung .cme-certification-note { margin:14px 0 0; font-size:.85rem; line-height:1.5; color:#444; border-left:3px solid var(--yellow,#ffdc00); padding:3px 0 3px 12px; }
+#cme-vertiefung .cme-certification-note { margin:14px 0 0; font-size:.85rem; line-height:1.5; font-weight:400; color:#444; border-left:4px solid var(--yellow,#ffdc00); background:rgba(17,17,17,.055); padding:16px 20px; }
 @media (max-width:640px) {
  #cme-vertiefung .experts-teaser__grid { grid-template-columns:1fr; }
  #cme-vertiefung .expert-card { padding:14px; }
  #cme-vertiefung .cme-badges span { font-size:.75rem; }
 }
+
+/* v0.44 – Merkkasten und vollständige Literaturliste */
+#kernaussagen .stats-takeaway { margin-top:18px; font-weight:400; }
+#kernaussagen .stats-takeaway strong { font-weight:800; }
+#literatur .sources-list { max-height:none; height:auto; overflow:visible; overflow-wrap:anywhere; }

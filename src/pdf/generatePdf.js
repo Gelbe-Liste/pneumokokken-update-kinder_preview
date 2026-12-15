@@ -1,11 +1,12 @@
 import { writePdfMathText } from "./mathText.js";
 
-const COMPACT_CHAPTERS = new Set(["serotypen-im-wandel", "risikogruppen"]);
+const COMPACT_CHAPTERS = new Set(["serotypen-im-wandel", "risikogruppen", "stiko-2026"]);
 const COMPACT_PARAGRAPH = {lineHeight:4.65,after:2.2};
 // A single 16:9 image footprint for all chapter images (not the header logo).
 const CHAPTER_IMAGE_H=80;
 const IMAGE_GAP=5;
-const BOTTOM_MARGIN=10;
+const BOTTOM_MARGIN=6;
+const PDF_HEADER="PÄDIATRIE · IMPFPRÄVENTION";
 const SOURCE_TEXT={size:8.5,lineHeight:3.75,after:0.9};
 const SOURCE_LINK={size:7.2,lineHeight:3.4,indent:4,after:1.0};
 
@@ -32,7 +33,7 @@ const cleanMultiline=(v="")=>pdfSafe(v)
 
 async function assetToDataUrl(path){if(!path)return null;try{const r=await fetch(path);if(!r.ok)throw new Error(path);const b=await r.blob();return await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b);});}catch(e){console.warn("PDF asset skipped",path,e);return null;}}
 function setText(doc,size=10,style="normal",color=BLACK){doc.setFont("helvetica",style);doc.setFontSize(size);doc.setTextColor(...color);}
-function header(doc,state,logo,label){doc.setFillColor(...YELLOW);doc.rect(0,0,PAGE_W,4,"F");if(logo)try{doc.addImage(logo,undefined,M,9,18,18,undefined,"FAST");}catch{}setText(doc,7.8,"bold",GREY);doc.text(clean(label||"MED.I.SCROLL").toUpperCase(),M+24,16);setText(doc,7.4,"normal",GREY);doc.text(String(state.pageNo).padStart(2,"0"),PAGE_W-M,16,{align:"right"});}
+function header(doc,state,logo,label){doc.setFillColor(...YELLOW);doc.rect(0,0,PAGE_W,4,"F");if(logo)try{doc.addImage(logo,undefined,M,9,18,18,undefined,"FAST");}catch{}setText(doc,7.8,"bold",GREY);doc.text(PDF_HEADER,M+24,16);setText(doc,7.4,"normal",GREY);doc.text(String(state.pageNo).padStart(2,"0"),PAGE_W-M,16,{align:"right"});}
 function addPage(doc,state,logo,label){if(state.started)doc.addPage();else state.started=true;state.pageNo+=1;header(doc,state,logo,label);return 34;}
 function ensure(doc,state,y,needed,logo,label){if(y+needed>PAGE_H-BOTTOM_MARGIN){return addPage(doc,state,logo,label);}return y;}
 
@@ -105,20 +106,37 @@ function quoteBox(doc,state,text,y,logo,label,attribution,compact=false){
   if(attribution){setText(doc,8.6,"bold",GREY);doc.text(`– ${clean(attribution)}`,M+7,y+h-5);}
   return y+h+5;
 }
-function noteBox(doc,state,text,y,logo,label){
+// Grey editorial callout: same visual language as quoteBox; optional bold lead.
+function editorialBox(doc,state,{lead,text},y,logo,label,{size=9.8,lineHeight=4.5,after=3,color=BLACK}={}){
+  const lines=[];
+  for(const [part,style] of [[lead,"bold"],[text,"normal"]]){
+    if(!part)continue;
+    setText(doc,size,style,color);
+    for(const line of wrappedLines(doc,part,CONTENT_W-14))lines.push({line,style});
+  }
+  if(!lines.length)return y;
+  const h=lines.length*lineHeight+7;
+  y=ensure(doc,state,y,h+after,logo,label);
+  doc.setFillColor(...LIGHT);doc.roundedRect(M,y,CONTENT_W,h,3,3,"F");
+  doc.setFillColor(...YELLOW);doc.rect(M,y,2.5,h,"F");
+  lines.forEach(({line,style},i)=>{setText(doc,size,style,color);writePdfMathText(doc,line,M+7,y+5.4+i*lineHeight);});
+  return y+h+after;
+}
+function noteBox(doc,state,text,y,logo,label,compact=false){
   if(!text)return y;
   const innerPad=8;
   const innerW=CONTENT_W-(innerPad*2);
   setText(doc,8.9,"normal",BLACK);
   const lines=doc.splitTextToSize(clean(text),innerW);
   const lineHeight=4.6;
-  const h=Math.max(18,lines.length*lineHeight+10);
-  y=ensure(doc,state,y,h+4,logo,label);
+  const after=compact?2:4;
+  const h=Math.max(compact?15:18,lines.length*lineHeight+(compact?7:10));
+  y=ensure(doc,state,y,h+after,logo,label);
   setText(doc,8.9,"normal",BLACK);
   doc.setFillColor(255,249,215);
   doc.roundedRect(M,y,CONTENT_W,h,3,3,"F");
-  doc.text(lines,M+innerPad,y+7,{maxWidth:innerW});
-  return y+h+4;
+  doc.text(lines,M+innerPad,y+(compact?5.5:7),{maxWidth:innerW});
+  return y+h+after;
 }
 function chapterTitle(doc,page,y){setText(doc,8.5,"bold",YELLOW);doc.text(clean(`${page.number||""}  ${page.kicker||page.nav||""}`).toUpperCase(),M,y);y+=8;setText(doc,page.kind==="hero"?28:22,"bold",BLACK);const lines=doc.splitTextToSize(clean(page.title||page.nav),CONTENT_W);doc.text(lines,M,y);y+=lines.length*(page.kind==="hero"?11:8.6)+3;if(page.subtitle){setText(doc,11.5,"normal",GREY);const sub=doc.splitTextToSize(clean(page.subtitle),CONTENT_W);doc.text(sub,M,y);y+=sub.length*5.8+4;}return y;}
 function addImage(doc,data,y,maxH=CHAPTER_IMAGE_H){if(!data)return y;try{const props=doc.getImageProperties(data),ratio=props.width/props.height;let w=CONTENT_W,h=w/ratio;if(h>maxH){h=maxH;w=h*ratio;}doc.addImage(data,props.fileType||undefined,M+(CONTENT_W-w)/2,y,w,h,undefined,"FAST");return y+h+IMAGE_GAP;}catch{return y;}}
@@ -186,16 +204,17 @@ export async function renderChapter(doc,state,page,project,logo,cache){
   }
 
   if(page.kind==="stats"){
+    if(page.takeaway)y=editorialBox(doc,state,page.takeaway,y,logo,label);
     for(const stat of page.stats||[]){
-      y=ensure(doc,state,y,19,logo,label);
+      y=ensure(doc,state,y,15,logo,label);
       doc.setFillColor(...LIGHT);
-      doc.roundedRect(M,y,CONTENT_W,16,3,3,"F");
+      doc.roundedRect(M,y,CONTENT_W,14,3,3,"F");
       setText(doc,16,"bold",BLACK);doc.text(clean(stat.value),M+5,y+7);
       setText(doc,9.2,"normal",GREY);doc.text(doc.splitTextToSize(clean(stat.label),CONTENT_W-45),M+38,y+6.2);
-      y+=20;
+      y+=16;
     }
-    if(page.quote)y=quoteBox(doc,state,page.quote,y,logo,label);
-    if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label);
+    if(page.quote)y=quoteBox(doc,state,page.quote,y,logo,label,undefined,true);
+    if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label,false,true,true);
     return;
   }
 
@@ -270,17 +289,17 @@ export async function renderChapter(doc,state,page,project,logo,cache){
     if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label,false,true,true);
     if(page.primaryCta?.url){
       setText(doc,8.9,"normal",BLACK);
-      const noteHeight=page.note?doc.splitTextToSize(clean(page.note),CONTENT_W).length*4.2+2:0;
+      const noteHeight=page.note?doc.splitTextToSize(clean(page.note),CONTENT_W-14).length*4.2+7+2:0;
       y=ensure(doc,state,y,13+noteHeight,logo,label);
       y=paragraph(doc,state,page.primaryCta.label,y,logo,label,compactHeading);
       y=linkParagraph(doc,state,page.primaryCta.url,page.primaryCta.url,y,logo,label,{size:8.4,color:[60,90,140],indent:0,lineHeight:3.8,after:1.8});
     }
-    if(page.note)y=paragraph(doc,state,page.note,y,logo,label,{size:8.9,lineHeight:4.2,after:0.5,color:GREY});
+    if(page.note)y=editorialBox(doc,state,{text:page.note},y,logo,label,{size:8.9,lineHeight:4.2,after:2,color:GREY});
     return;
   }
 
   for(const p of page.paragraphs||[])y=paragraph(doc,state,p,y,logo,label,compact?COMPACT_PARAGRAPH:{});
-  if(page.highlight)y=noteBox(doc,state,page.highlight,y,logo,label);
+  if(page.highlight)y=noteBox(doc,state,page.highlight,y,logo,label,compact);
   if(page.heading)y=heading(doc,state,page.heading,y,logo,label);
   if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label);
   if(page.numbered)y=bulletList(doc,state,page.numbered,y,logo,label,true);
@@ -296,7 +315,7 @@ export async function renderChapter(doc,state,page,project,logo,cache){
   }
 
   if(page.quote)y=quoteBox(doc,state,page.quote,y,logo,label,undefined,compact);
-  if(page.note)y=noteBox(doc,state,page.note,y,logo,label);
+  if(page.note)y=noteBox(doc,state,page.note,y,logo,label,compact);
 }
 
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
