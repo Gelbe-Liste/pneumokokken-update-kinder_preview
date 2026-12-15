@@ -11,11 +11,12 @@ test('E01/E03: deutsche IPD-Terminologie und eingeordnete Risikozahl', () => {
   for(const n of ['02','03','04','08','09']) assert.match(text(n), /Pneumokokken-Erkrankungen \(IPD\)/);
   assert.match(text('02'), /US-amerikanische Abrechnungsdatenanalyse.*4,8- bis 17,8-fach/);
 });
-test('E02/E04 bewusst unverändert, keine neuen Poster-Zahlen oder Quellen', () => {
+test('E02/E04 bewusst unverändert, keine neuen Poster-Zahlen oder Poster-Quellen', () => {
   assert.deepEqual(page('02').stats.map(s=>s.value), ['73 %','52,5 %']);
   assert.match(page('06').highlight, /52,5 %/);
   assert.doesNotMatch(JSON.stringify(project.pages), /Laurenz|79,7 %|10,6 %|Pfizer Pharma GmbH finanziert/);
-  assert.equal(project.sources.length, 10);
+  assert.doesNotMatch(JSON.stringify(project.sources), /Laurenz|ESPID/);
+  assert.equal(project.sources.length, 11);
 });
 test('E06/E07/E09/E10: Serotypen, PCV20 und historischer Kontext', () => {
   assert.match(text('04'), /Serotyp 3 ist in PCV13, PCV15 und PCV20 enthalten/);

@@ -37,12 +37,13 @@ test('PDF: Kapitel 04 und 08 einschließlich Merksatz jeweils auf einer Seite',a
     assert.ok(records.some(r=>r.type==='text'&&r.s===p.quote));
   }
 });
-test('PDF: alle zehn Quellen und klickbaren URLs bleiben auf einer Seite',async()=>{
+test('PDF: alle elf Quellen und klickbaren URLs bleiben auf einer Seite',async()=>{
   const p=chapters.find(p=>p.number==='13'),{doc,records,links}=recordingDoc(),state={started:false,pageNo:0};
   await renderChapter(doc,state,p,project,null,imageCache(p));
   assert.equal(state.pageNo,1);
   assert.deepEqual(links,project.sources.map(s=>s.url));
   assert.ok(records.some(r=>r.type==='text'&&r.s.startsWith('[10] ')));
+  assert.ok(records.some(r=>r.type==='text'&&r.s.startsWith('[11] ')));
   assert.ok(records.every(r=>r.type!=='text'||r.y<=291));
 });
 test('PDF: echte jsPDF-Paginierung der fünf optimierten Kapitel',async t=>{

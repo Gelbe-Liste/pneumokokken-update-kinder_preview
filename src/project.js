@@ -56,7 +56,7 @@ export const project = {
     analyticsPage: "med-i-scroll-pneumokokken-update-kinder", // Legacy-Alias
     analyticsChapter1: "paediatrie-impfpraevention", // Legacy-Alias
     projectId: "pneumokokken-update-kinder",
-    contentVersion: "v0.44",
+    contentVersion: "v0.45",
     analytics: {
       page: "med.i.scroll | Pneumokokken-Impfung bei Kindern",
       pageType: "med.i.scroll",
@@ -126,6 +126,11 @@ export const project = {
       text: "European Medicines Agency: Prevenar 20 – EPAR. Produktinformation, Abschnitt 2 (qualitative und quantitative Zusammensetzung).",
       url: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-20"
     },
+    {
+      id: "RKI-5",
+      text: "Robert Koch-Institut: RKI-Ratgeber Pneumokokken, invasive Infektion. Epidemiologisches Bulletin 8/2026;3–11. Veröffentlicht am 19.02.2026.",
+      url: "https://doi.org/10.25646/13750"
+    },
   ],
 
   imprint: {
@@ -194,8 +199,8 @@ export const project = {
       ],
       quote: "Eine vollständige und möglichst frühzeitige Immunisierung bleibt ein zentrales Versorgungsziel. [6,7]",
       takeaway: {
-        lead: "Jedes vierte Kind ist zum empfohlenen Zeitpunkt laut STIKO-Empfehlung nicht oder nicht ausreichend geimpft",
-        text: "und stellt damit für sich, aber auch als Überträger für andere, ein erhöhtes Risiko für invasive Pneumokokken-Erkrankungen dar."
+        lead: "Mehr als jedes vierte Kind ist im Alter von 24 Monaten noch nicht vollständig gegen Pneumokokken geimpft.",
+        text: "[6] Eine vollständige und zeitgerechte Immunisierung gemäß STIKO-Empfehlung ist sowohl für den individuellen Schutz vor invasiven Pneumokokken-Erkrankungen als auch zur Reduktion der Erregerübertragung von Bedeutung. [2,11]"
       },
       bullets: [
         "Zur medizinischen Einordnung: 685 gemeldete Fälle invasiver Pneumokokken-Erkrankungen (IPD) bei 2–17-Jährigen von Januar 2023 bis Mitte Dezember 2025; davon 18 Todesfälle im genannten Meldezeitraum [1]",
