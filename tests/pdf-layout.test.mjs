@@ -103,8 +103,17 @@ test('PDF: durchgängig einheitlicher Kopf, neuer Merkkasten und STIKO-Kapitel o
     if(p.number==='02'){
       assert.equal(state.pageNo,before+1);
       const image=records.find(r=>r.page===before+1&&r.type==='image');
-      const box=records.find(r=>r.page===before+1&&r.type==='box');
+      const chapterRecords=records.filter(r=>r.page===before+1);
+      const boxes=chapterRecords.filter(r=>r.type==='box');
+      const box=boxes.at(-1);
       assert.ok(box.y>=image.y+image.h);
+      const lastBullet=chapterRecords.find(r=>r.type==='text'&&r.s===p.bullets.at(-1));
+      assert.ok(lastBullet,'Letzter Aufzählungspunkt fehlt');
+      assert.ok(box.y>lastBullet.y,'Merkkasten muss hinter dem letzten Aufzählungspunkt stehen');
+      assert.ok(box.y+box.h<=291,'Merkkasten muss vollständig auf der Kapitelseite bleiben');
+      const leadIndex=chapterRecords.findIndex(r=>r.type==='text'&&r.s.startsWith('Mehr als jedes vierte Kind'));
+      assert.ok(leadIndex>chapterRecords.indexOf(lastBullet));
+      assert.ok(chapterRecords.filter(r=>r.type==='text').at(-1).s.endsWith('[2,11]'),'Quellenangabe am Kapitelende');
       const contents=records.filter(r=>r.page===before+1&&r.type==='text').map(r=>r.s).join(' ');
       assert.ok(contents.includes(p.takeaway.lead));assert.ok(contents.includes(p.takeaway.text));
     }

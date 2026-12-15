@@ -204,7 +204,6 @@ export async function renderChapter(doc,state,page,project,logo,cache){
   }
 
   if(page.kind==="stats"){
-    if(page.takeaway)y=editorialBox(doc,state,page.takeaway,y,logo,label,{after:1});
     for(const stat of page.stats||[]){
       y=ensure(doc,state,y,15,logo,label);
       doc.setFillColor(...LIGHT);
@@ -215,6 +214,7 @@ export async function renderChapter(doc,state,page,project,logo,cache){
     }
     if(page.quote)y=quoteBox(doc,state,page.quote,y,logo,label,undefined,true);
     if(page.bullets)y=bulletList(doc,state,page.bullets,y,logo,label,false,true,true);
+    if(page.takeaway)y=editorialBox(doc,state,page.takeaway,y,logo,label,{after:1});
     return;
   }
 
